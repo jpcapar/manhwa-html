@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Eduman's Manhwa Reading Corner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0a0a;
+            margin: 0;
+            padding: 0;
+            color: #e6e6e6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0d0d0d, #111);
+            padding: 25px 0;
+            text-align: center;
+            border-bottom: 3px solid #00c3ff;
+            box-shadow: 0 0 20px #00c3ff55;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 38px;
+            font-weight: 900;
+            color: #00c3ff;
+            text-shadow: 0 0 15px #00c3ff;
+            letter-spacing: 1px;
+        }
+
+        #dropzone {
+            border: 2px dashed #333;
+            padding: 25px;
+            text-align: center;
+            margin: 25px auto;
+            width: 85%;
+            border-radius: 10px;
+            background: #111;
+            font-size: 20px;
+            color: #888;
+            transition: 0.2s;
+        }
+
+        #dropzone.dragover {
+            background: #0f1a24;
+            border-color: #00c3ff;
+            color: #00c3ff;
+            box-shadow: 0 0 15px #00c3ff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .card {
+            background: #111;
+            border-radius: 6px;
+            padding: 12px;
+            border: 1px solid #1f1f1f;
+            box-shadow: 0 0 10px #000;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 20px #00c3ff55;
+            border-color: #00c3ff55;
+        }
+
+        .thumb {
+            width: 100%;
+            height: 260px;
+            border-radius: 4px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-weight: bold;
+            font-size: 18px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ff3b3b;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ff1a1a;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 12px;
+            color: #00c3ff;
+            text-shadow: 0 0 8px #00c3ff55;
+        }
+
+        .genre {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .status {
+            margin-top: 6px;
+            padding: 4px 8px;
+            display: inline-block;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #0f1a24;
+            color: #00c3ff;
+            border: 1px solid #00c3ff55;
+        }
+
+        .meta-row {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #bbb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chapters-info {
+            font-size: 13px;
+        }
+
+        .edit-total {
+            font-size: 12px;
+            color: #00c3ff;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .progress-bar {
+            margin-top: 6px;
+            width: 100%;
+            height: 6px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #222;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00c3ff, #00ffb3);
+            width: 0%;
+        }
+
+        .progress-text {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .continue-btn {
+            margin-top: 8px;
+            width: 100%;
+            padding: 6px 0;
+            border-radius: 4px;
+            border: none;
+            background: #00c3ff;
+            color: #0a0a0a;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .continue-btn:hover {
+            background: #00e0ff;
+            box-shadow: 0 0 10px #00c3ffaa;
+        }
+
+        .continue-btn.disabled {
+            background: #222;
+            color: #777;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .chapters-list {
+            margin-top: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            border-top: 1px solid #222;
+            padding-top: 8px;
+        }
+
+        .chapter-item {
+            padding: 4px 6px;
+            font-size: 13px;
+            color: #ccc;
+            cursor: pointer;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chapter-item:hover {
+            background: #1a1a1a;
+        }
+
+        .chapter-item.current {
+            background: #0f1a24;
+            color: #00c3ff;
+            box-shadow: 0 0 8px #00c3ff55 inset;
+        }
+
+        .chapter-item.read {
+            color: #777;
+        }
+
+        .chapter-label {
+            flex: 1;
+        }
+
+        .chapter-tag {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: #0f1a24;
+            color: #00c3ff;
+            border: 1px solid #00c3ff55;
+        }
+
+        .set-chapters-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #888;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Eduman's Manhwa Reading Corner</h1>
+</header>
+
+<div id="dropzone">Drag & Drop a Manhwa Link Here</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+    const dropzone = document.getElementById("dropzone");
+    const grid = document.getElementById("grid");
+
+    // Safe load from localStorage
+    let savedCards = [];
+    try {
+        const raw = JSON.parse(localStorage.getItem("manhwaCards") || "[]");
+        savedCards = raw.filter(c =>
+            c &&
+            typeof c === "object" &&
+            typeof c.title === "string" &&
+            typeof c.url === "string"
+        );
+    } catch {
+        savedCards = [];
+    }
+
+    function saveCards() {
+        localStorage.setItem("manhwaCards", JSON.stringify(savedCards));
+    }
+
+    // Build chapter URL for webtoon.xyz pattern:
+    // https://www.webtoon.xyz/read/.../chapter-43/
+    function buildChapterURL(baseURL, chapterNumber) {
+        // Replace the "chapter-<num>" part
+        if (/chapter-\d+/i.test(baseURL)) {
+            return baseURL.replace(/(chapter-)(\d+)/i, `$1${chapterNumber}`);
+        }
+        // Fallback: replace last number in URL
+        return baseURL.replace(/(\d+)(?!.*\d)/, chapterNumber);
+    }
+
+    // AUTO-DETECT CHAPTER NUMBER FROM URL
+    function detectChapterFromURL(url) {
+        const patterns = [
+            /chapter[-_/ ]?(\d+)/i,
+            /ch[-_/ ]?(\d+)/i,
+            /c[-_/ ]?(\d+)/i,
+            /\/(\d+)(?:\/|$)/,
+            /-(\d+)(?:\/|$)/
+        ];
+
+        for (const p of patterns) {
+            const match = url.match(p);
+            if (match) return parseInt(match[1], 10);
+        }
+        return null;
+    }
+
+    dropzone.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+        dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+
+        const link = e.dataTransfer.getData("text/uri-list") ||
+                     e.dataTransfer.getData("text/plain");
+
+        if (!link.startsWith("http")) return;
+
+        const titleGuess = decodeURIComponent(
+            link.split("/").filter(Boolean).slice(-2, -1)[0] || 
+            link.split("/").pop().replace(/[-_]/g, " ")
+        ).replace(/[-_]/g, " ");
+
+        let detected = detectChapterFromURL(link);
+        let totalChapters = null;
+        let currentChapter = null;
+
+        if (detected) {
+            const choice = prompt(
+                `Detected chapter ${detected} from the link.\n\n` +
+                `What do you want to do?\n` +
+                `1 = Set as CURRENT chapter\n` +
+                `2 = Set as TOTAL chapters\n` +
+                `3 = Set BOTH`
+            );
+
+            if (choice === "1") {
+                currentChapter = detected;
+            } else if (choice === "2") {
+                totalChapters = detected;
+                currentChapter = 1;
+            } else if (choice === "3") {
+                totalChapters = detected;
+                currentChapter = detected;
+            }
+        }
+
+        if (!totalChapters) {
+            let input = prompt(`Enter total chapters for "${titleGuess}" (optional):`, "");
+            if (input && !isNaN(parseInt(input))) {
+                totalChapters = parseInt(input);
+                if (!currentChapter) currentChapter = 1;
+            }
+        }
+
+        const newCard = {
+            title: titleGuess,
+            url: link,
+            image: null,
+            totalChapters: totalChapters,
+            currentChapter: currentChapter
+        };
+
+        savedCards.push(newCard);
+        saveCards();
+        renderCard(newCard);
+    });
+
+    savedCards.forEach(card => renderCard(card));
+
+    function renderCard(cardData) {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <button class="delete-btn">X</button>
+            <a href="${cardData.url}" target="_blank">
+                <div class="thumb">
+                    ${cardData.image ? `<img src="${cardData.image}">` : cardData.title}
+                </div>
+            </a>
+            <div class="title">${cardData.title}</div>
+            <div class="genre">Add genre…</div>
+            <div class="status reading">Reading</div>
+            <div class="meta-row">
+                <span class="chapters-info"></span>
+                <span class="edit-total">edit</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="progress-text"></div>
+            <button class="continue-btn"></button>
+            <div class="chapters-list"></div>
+            <div class="set-chapters-hint" style="display:none;">Set total chapters to enable chapter list</div>
+        `;
+
+        // delete
+        card.querySelector(".delete-btn").onclick = () => {
+            savedCards = savedCards.filter(c => c !== cardData);
+            saveCards();
+            card.remove();
+        };
+
+        // drag image onto card
+        card.addEventListener("dragover", e => e.preventDefault());
+        card.addEventListener("drop", e => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (!file || !file.type.startsWith("image/")) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                cardData.image = event.target.result;
+                saveCards();
+                card.querySelector(".thumb").innerHTML =
+                    `<img src="${cardData.image}">`;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // edit total chapters
+        const editTotal = card.querySelector(".edit-total");
+        const setHint = card.querySelector(".set-chapters-hint");
+        editTotal.onclick = () => {
+            let current = cardData.totalChapters || "";
+            let input = prompt("Enter total chapters for \"" + cardData.title + "\":", current);
+            if (input === null) return;
+            input = input.trim();
+            if (input === "") {
+                cardData.totalChapters = null;
+                cardData.currentChapter = null;
+            } else {
+                const num = parseInt(input, 10);
+                if (!isNaN(num) && num > 0) {
+                    cardData.totalChapters = num;
+                    if (!cardData.currentChapter || cardData.currentChapter > num) {
+                        cardData.currentChapter = 1;
+                    }
+                }
+            }
+            saveCards();
+            updateCardChaptersUI(card, cardData);
+        };
+
+        setHint.onclick = () => editTotal.click();
+
+        updateCardChaptersUI(card, cardData);
+        grid.appendChild(card);
+    }
+
+    function updateCardChaptersUI(card, cardData) {
+        const info = card.querySelector(".chapters-info");
+        const progressFill = card.querySelector(".progress-fill");
+        const progressText = card.querySelector(".progress-text");
+        const continueBtn = card.querySelector(".continue-btn");
+        const list = card.querySelector(".chapters-list");
+        const setHint = card.querySelector(".set-chapters-hint");
+
+        list.innerHTML = "";
+
+        if (!cardData.totalChapters || isNaN(cardData.totalChapters)) {
+            cardData.totalChapters = null;
+        }
+        if (!cardData.currentChapter || isNaN(cardData.currentChapter)) {
+            cardData.currentChapter = 1;
+        }
+
+        if (!cardData.totalChapters) {
+            info.textContent = "Total: unknown";
+            progressFill.style.width = "0%";
+            progressText.textContent = "No chapter data yet";
+            continueBtn.textContent = "Set total chapters first";
+            continueBtn.classList.add("disabled");
+            setHint.style.display = "block";
+            return;
+        }
+
+        setHint.style.display = "none";
+        info.textContent = "Total: " + cardData.totalChapters;
+
+        const total = cardData.totalChapters;
+        const current = cardData.currentChapter;
+
+        const percent = Math.max(0, Math.min(100, (current / total) * 100));
+        progressFill.style.width = percent + "%";
+        progressText.textContent = "Progress: Chapter " + current + " / " + total;
+
+        if (current < total) {
+            continueBtn.textContent = "Continue Chapter " + (current + 1);
+            continueBtn.classList.remove("disabled");
+        } else {
+            continueBtn.textContent = "You're up to date!";
+            continueBtn.classList.add("disabled");
+        }
+
+        continueBtn.onclick = () => {
+            if (cardData.currentChapter < cardData.totalChapters) {
+                cardData.currentChapter++;
+                saveCards();
+                updateCardChaptersUI(card, cardData);
+
+                const nextURL = buildChapterURL(cardData.url, cardData.currentChapter);
+                window.open(nextURL, "_blank");
+            }
+        };
+
+        for (let ch = total; ch >= 1; ch--) {
+            const item = document.createElement("div");
+            item.className = "chapter-item";
+
+            if (ch === cardData.currentChapter) {
+                item.classList.add("current");
+            } else if (ch < cardData.currentChapter) {
+                item.classList.add("read");
+            }
+
+            const label = document.createElement("span");
+            label.className = "chapter-label";
+            label.textContent = "Chapter " + ch;
+
+            const tag = document.createElement("span");
+            tag.className = "chapter-tag";
+            if (ch === cardData.currentChapter) {
+                tag.textContent = "Current";
+            } else if (ch < cardData.currentChapter) {
+                tag.textContent = "Read";
+            } else {
+                tag.textContent = "Unread";
+            }
+
+            item.appendChild(label);
+            item.appendChild(tag);
+
+            item.onclick = () => {
+                cardData.currentChapter = ch;
+                saveCards();
+                updateCardChaptersUI(card, cardData);
+
+                const chapterURL = buildChapterURL(cardData.url, ch);
+                window.open(chapterURL, "_blank");
+            };
+
+            list.appendChild(item);
+        }
+    }
+</script>
+
+</body>
+</html>
